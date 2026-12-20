@@ -1,78 +1,70 @@
-# RA Parets · Beta 1
+# RA Parets · Beta 2
 
-App web de realitat augmentada: l'alumne marca les cantonades de l'aula sobre el terra, l'app aixeca parets virtuals (portes i finestres compten com a paret, els mobles s'ignoren) i pot llançar pilotes que reboten contra les parets, el terra i el sostre.
+App web de realitat augmentada per a 3r d'ESO. L'alumne marca les cantonades de l'aula sobre el terra, l'app aixeca parets virtuals (portes i finestres compten com a paret, els mobles s'ignoren) i pot llançar pilotes que reboten contra les parets, el terra i el sostre.
 
-- **iPhone**: funciona amb Safari a través de **Variant Launch** (s'obre un App Clip, no cal instal·lar res).
-- **Android**: Chrome amb WebXR natiu (no cal Variant Launch).
-- **Ordinador**: botó «Mode simulació» per provar la lògica amb el ratolí (clic = cantonada, arrossegar = girar la càmera).
+- **iPhone (Safari) i Android (Chrome)**: no cal instal·lar res. El seguiment el fa el motor de 8th Wall dins de la pàgina, sense App Clip ni claus.
+- **Ordinador**: «Mode simulació» per provar la lògica amb el ratolí (clic = cantonada, arrossegar = girar la càmera).
 
 ## Fitxers
 
 | Fitxer | Què hi ha |
 |---|---|
-| `index.html` | Pàgina, càrrega del SDK de Variant Launch i de les llibreries (three.js i cannon-es des de jsDelivr) |
-| `app.js` | Tota la lògica: hit-test al terra, cantonades, parets, física de la pilota, mode simulació |
-| `style.css` | Estils de la interfície |
+| `index.html`, `style.css` | Pàgina i estils |
+| `app.js` | Escena, interfície i mode simulació |
+| `habitacio.js` | Geometria de les parets i física (cannon-es). Aquí aniran els materials i el so |
+| `seguiment.js` | Càmera i seguiment RA. És l'únic fitxer que depèn de 8th Wall |
 
-## 1. Posa la clau de Variant Launch
+No hi ha cap pas de compilació: es publica tal com està.
 
-1. Crea un compte a https://launchar.app/register i crea un projecte.
-2. Copia la **SDK key** del projecte.
-3. A `index.html`, substitueix `POSA_AQUI_LA_TEVA_CLAU` per la teva clau:
-   ```html
-   <script src="https://launchar.app/sdk/v1?key=LA_TEVA_CLAU"></script>
-   ```
+## Publicar a GitHub Pages
 
-## 2. Publica-la amb HTTPS (GitHub Pages)
+Abans de substituir els fitxers, guarda la versió antiga (Variant Launch / WebXR) en una branca. Serveix de pla B:
 
-L'iPhone només obre la RA des d'una web amb HTTPS de confiança (un certificat autosignat no serveix).
-
-1. Crea un repositori **públic** a GitHub (p. ex. `ra-parets`). GitHub Pages gratuït requereix repositori públic.
-2. Puja-hi els tres fitxers (`index.html`, `app.js`, `style.css`) a l'arrel:
-   ```bash
-   cd RA_beta_parets
-   git init && git add . && git commit -m "Beta 1"
-   git branch -M main
-   git remote add origin https://github.com/EL_TEU_USUARI/ra-parets.git
-   git push -u origin main
-   ```
-3. Al repositori: **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: main / (root) → Save**.
-4. En un o dos minuts la web serà a `https://EL_TEU_USUARI.github.io/ra-parets/`.
-
-## 3. Autoritza el domini a Variant Launch
-
-Al panell de Variant Launch (launchar.app), dins del projecte, afegeix el domini autoritzat:
-
-```
-EL_TEU_USUARI.github.io
-```
-
-Sense això, el SDK no deixarà obrir la teva pàgina al visor. (`localhost` sempre està permès, però l'iPhone igualment necessita HTTPS de confiança.)
-
-## 4. Prova-ho a l'iPhone
-
-1. Obre `https://EL_TEU_USUARI.github.io/ra-parets/` amb **Safari** (no Chrome: l'App Clip només s'obre des de Safari).
-2. Toca «Obrir en RA» i accepta el visor de Variant Launch i el permís de càmera.
-3. Ja dins el visor, toca «Iniciar RA».
-4. Apunta al terra, mou el mòbil a poc a poc, i quan surti l'anella toca cada cantonada en ordre.
-5. «Tancar habitació» (o toca a prop de la primera cantonada) i després toca la pantalla per llançar pilotes.
-
-Per compartir-ho amb l'alumnat, pots generar un **codi QR** des de la pàgina del projecte a Variant Launch.
-
-## Provar des de Linux sense publicar (opcional)
-
-Amb un túnel HTTPS temporal:
 ```bash
-cd RA_beta_parets
-python3 -m http.server 8080
-# en un altre terminal:
-cloudflared tunnel --url http://localhost:8080
+git branch beta1-webxr
+git push origin beta1-webxr
 ```
-Et donarà una adreça `https://xxxx.trycloudflare.com` que canvia cada vegada, i caldria autoritzar-la també a Variant Launch. Per això GitHub Pages sol ser més còmode.
 
-## Limitacions conegudes (beta)
+Copia els fitxers nous a l'arrel del repositori i publica:
 
-- Variant Launch només admet l'espai de referència `local`: l'alçada del terra es fixa amb el **primer toc**, i després només s'accepten punts a prop d'aquella alçada (s'ignoren taules i mobles).
-- El seguiment empitjora amb poca llum o terres sense textura (p. ex. terra blanc brillant). Surt un avís taronja quan passa.
-- Les cantonades s'han de marcar en ordre (seguint el perímetre). Si te n'equivoques, «Desfer».
-- Si el mòbil perd el seguiment una estona, les parets poden quedar una mica desplaçades: «Reiniciar» i tornar a marcar.
+```bash
+git add .
+git commit -m "Beta 2: seguiment amb 8th Wall"
+git push
+```
+
+Si és la primera vegada: **Settings → Pages → Deploy from a branch → main / (root)**.
+
+## Provar-ho a l'iPhone
+
+1. Obre la pàgina amb **Safari**.
+2. Toca «Iniciar RA» i accepta els permisos de moviment i de càmera.
+3. Apunta al terra i mou el mòbil endavant i enrere fins que surti l'anella.
+4. Mira l'alçada que surt a dalt («El mòbil és a 1,40 m del terra»). Si no s'assembla a la real, toca «Sortir» i torna a començar.
+5. Marca les cantonades en ordre, tanca l'habitació i llança pilotes.
+
+### Opcions a l'adreça
+
+- `?debug`: consola dins de la pàgina, per veure els errors a l'iPhone sense un Mac.
+- `?escala=responsive`: no calcula l'escala real i suposa que el mòbil és a 1,5 m. Serveix per saber si el problema és el càlcul de l'escala. Les mides no seran fiables.
+
+### Si alguna cosa falla
+
+| Què passa | Què fer |
+|---|---|
+| «Cal acceptar el permís de moviment» | Tanca la pestanya, torna a obrir la pàgina i accepta'l |
+| No s'obre la càmera | Configuració → Apps → Safari → Càmera → Preguntar o Permetre |
+| L'anella no surt | Més llum, terra amb textura i moviments d'uns 30 cm endavant i enrere |
+| Surt l'avís taronja sovint | El terra és massa llis o brillant, o el moviment és massa ràpid |
+
+## Limitacions conegudes
+
+- L'escala és una estimació. Comprova sempre una paret amb cinta mètrica.
+- El motor no detecta parets: són les que marca l'alumne.
+- En mòbils molt lents (menys d'uns 10 fotogrames per segon) l'escala es desvia molt.
+- Les cantonades tapades per mobles s'han de marcar a ull.
+
+## Llicències
+
+- **XR Engine** (8th Wall): © 2026 Niantic Spatial, Inc. Tots els drets reservats. Binari tancat i gratuït, ofert sense garanties segons l'[XR Engine License Agreement](https://github.com/8thwall/engine/blob/main/LICENSE). No es pot modificar ni usar en productes de pagament basats sobretot en el motor. No treguis l'atribució de la pantalla d'inici.
+- **XRExtras**, **three.js**, **cannon-es** i **eruda**: MIT.
