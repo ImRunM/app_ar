@@ -2,75 +2,54 @@
 <html lang="ca">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>RA Parets · Beta 3</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mostrari de materials</title>
   <link rel="stylesheet" href="style.css">
   <script type="importmap">
   {
     "imports": {
       "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
       "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
-      "cannon-es": "https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js"
+      "mind-ar": "https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image.prod.js"
     }
   }
   </script>
 </head>
 <body>
-  <canvas id="canvasRA" hidden></canvas>
-  <canvas id="canvasSim" hidden></canvas>
-
-  <!-- Pantalla d'inici -->
-  <div id="inici">
-    <h1>Parets en RA</h1>
-    <p class="sub">Beta 3 · Marca una paret i llança-hi pilotes</p>
-    <fieldset>
-      <legend>Què vols marcar?</legend>
-      <label><input type="radio" name="tipus" value="paret" checked> Una sola paret <span class="nota">(recomanat)</span></label>
-      <label><input type="radio" name="tipus" value="habitacio"> Tota l'habitació <span class="nota">(experimental)</span></label>
-    </fieldset>
+  <main id="inici">
+    <h1>Mostrari de materials</h1>
+    <p>Què passa quan el so arriba a una paret? Depèn del material.</p>
     <ol>
-      <li>Posa't a 2 o 3 metres de la paret i queda't mirant-la.</li>
-      <li>Apunta al terra i mou el mòbil endavant i enrere, a poc a poc, fins que surti l'anella.</li>
-      <li>Posa l'anella al peu de la paret i toca la pantalla: primer un extrem i després l'altre.</li>
-      <li>Toca la pantalla per llançar la pilota cap on toques.</li>
+      <li>Posa la targeta plana sobre la taula, amb bona llum.</li>
+      <li>Enfoca-la sencera amb la càmera, una mica de costat.</li>
+      <li>Mira quina part del so rebota, quina s'absorbeix i quina travessa.</li>
     </ol>
-    <button id="btnRA" disabled>Iniciar RA</button>
-    <button id="btnSim" class="secundari">Mode simulació (ordinador)</button>
-    <p id="estatDispositiu" class="nota" role="status"></p>
-    <div id="blocNeedle" hidden>
-      <a id="btnNeedle" class="boto secundari">Obrir amb ARKit (Needle Go)</a>
-      <p class="nota">Si la paret es mou, prova aquesta opció. S'obre un App Clip d'Apple amb un seguiment més estable.</p>
-    </div>
-    <p class="credits">
-      Seguiment RA: XR Engine, © 2026 Niantic Spatial, Inc. Tots els drets reservats. Programari ofert sense garanties,
-      segons l'<a href="https://github.com/8thwall/engine/blob/main/LICENSE">XR Engine License Agreement</a>.
-      Aquest projecte no està vinculat a Niantic Spatial ni hi té el suport.
-    </p>
-  </div>
+    <button id="btnRA" disabled>Obrir la càmera</button>
+    <button id="btn3D" class="secundari" disabled>Veure-ho en 3D sense targeta</button>
+    <p id="estat" role="status"></p>
+    <p class="peu"><a href="targetes.html">Targetes per imprimir</a></p>
+  </main>
 
-  <!-- Interfície durant la RA i la simulació -->
-  <div id="overlay" hidden>
-    <div>
-      <div id="info">Preparant…</div>
-      <div id="avis" role="status" hidden></div>
-      <div id="diag" hidden></div>
-    </div>
-    <div id="barra">
-      <div class="fila">
-        <button id="btnDesfer">↶ Desfer</button>
-        <button id="btnTancar" disabled>Tancar habitació</button>
+  <div id="visor" hidden>
+    <div id="escena"></div>
+    <button id="btnSortir" aria-label="Sortir">✕</button>
+    <p id="avis" role="status" hidden></p>
+    <section id="fitxa" aria-live="polite" hidden>
+      <header>
+        <div>
+          <h2 id="nom"></h2>
+          <p id="resum"></p>
+        </div>
+        <button id="btnDetalls" aria-expanded="false">Més</button>
+      </header>
+      <div id="energia"></div>
+      <div id="detalls">
+        <p id="idea"></p>
+        <dl id="propietats"></dl>
+        <p class="nota">Model simplificat: una sola paret, sense forats ni juntes. L'opacitat de les ones és proporcional als decibels.</p>
+        <p class="nota" id="fonts"></p>
       </div>
-      <div class="fila">
-        <button id="btnMenys" aria-label="Baixar el sostre">−</button>
-        <span id="alcada">Alçada: 2,50 m</span>
-        <button id="btnMes" aria-label="Apujar el sostre">+</button>
-      </div>
-      <div class="fila">
-        <button id="btnNetejar">Treure pilotes</button>
-        <button id="btnReiniciar">Reiniciar</button>
-        <button id="btnSortir">Sortir</button>
-      </div>
-    </div>
+    </section>
   </div>
 
   <script type="module" src="app.js"></script>

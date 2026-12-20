@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Targetes · Mostrari de materials</title>
+  <style>
+    body { font: 16px/1.45 system-ui, sans-serif; margin: 0; padding: 24px; color: #14181d; background: #fff; }
+    .eines { max-width: 720px; }
+    button { font: inherit; font-weight: 600; border: 0; border-radius: 10px; padding: 10px 16px; background: #2563eb; color: #fff; margin: 0 8px 8px 0; }
+    button:disabled { opacity: .5; }
+    .full { display: flex; flex-wrap: wrap; gap: 8mm; margin-top: 16px; }
+    /* Marge blanc al voltant i mida real: 15 x 10,5 cm */
+    figure { margin: 0; padding: 5mm; border: 1px dashed #999; break-inside: avoid; }
+    figure img { display: block; width: 15cm; height: 10.5cm; }
+    @page { size: A4; margin: 12mm; }
+    @media print { .eines { display: none; } body { padding: 0; } .full { margin: 0; } }
+  </style>
+  <script type="importmap">
+  { "imports": { "mind-ar": "https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image.prod.js" } }
+  </script>
+</head>
+<body>
+  <div class="eines">
+    <h1>Targetes</h1>
+    <p>Imprimeix a mida real (escala 100 %) i en paper mat. Retalla per la línia discontínua.</p>
+    <button id="imprimir">Imprimir</button>
+    <details>
+      <summary>He canviat materials.js: tornar a generar les targetes</summary>
+      <p>Descarrega les imatges i <code>targetes.mind</code>, i copia-ho tot a la carpeta <code>targetes/</code>. Després torna a imprimir: les targetes velles poden deixar de funcionar.</p>
+      <button id="generar">Generar i descarregar</button>
+      <p id="estat" role="status"></p>
+    </details>
+  </div>
+  <div class="full" id="full"></div>
+
+  <script type="module">
+    import { MATERIALS } from './materials.js';
+    import { dibuixarTargeta } from './textures.js';
+
+    const $ = (id) => document.getElementById(id);
+    for (const m of MATERIALS) {
+      const figura = document.createElement('figure');
+      const img = new Image();
+      img.src = `targetes/${m.id}.png`;
+      img.alt = `Targeta: ${m.nom}`;
+      figura.append(img);
+      $('full').append(figura);
+    }
+    $('imprimir').onclick = () => print();
+
+    function descarregar(blob, nom) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = nom;
+      a.click();
+    }
+
+    $('generar').onclick = async () => {
+      $('generar').disabled = true;
+      try {
+        $('estat').textContent = 'Carregant MindAR…';
+        const { Compiler } = await import('mind-ar');
+        const canvas = MATERIALS.map(dibuixarTargeta);
+        const compiler = new Compiler();
+        // La càmera mai no veu la targeta amb més detall: així el fitxer és més petit i va més ràpid
+        const petits = canvas.map((c) => {
+          const p = document.createElement('canvas');
+          p.width = 640;
+          p.height = Math.round((640 * c.height) / c.width);
+          p.getContext('2d').drawImage(c, 0, 0, p.width, p.height);
+          return p;
+        });
+        await compiler.compileImageTargets(petits, (p) => { $('estat').textContent = `Analitzant les imatges: ${Math.round(p)} %`; });
+        descarregar(new Blob([compiler.exportData()]), 'targetes.mind');
+        for (const [i, c] of canvas.entries()) {
+          descarregar(await new Promise((r) => c.toBlob(r, 'image/png')), `${MATERIALS[i].id}.png`);
+        }
+        $('estat').textContent = 'Fet. Copia els fitxers descarregats a la carpeta targetes/.';
+      } catch (err) {
+        $('estat').textContent = `No s'han pogut generar: ${err.message}`;
+      }
+      $('generar').disabled = false;
+    };
+  </script>
+</body>
+</html>
