@@ -7,6 +7,8 @@ html, body {
   overflow: hidden;
   -webkit-user-select: none; user-select: none;
 }
+/* Amb WebXR la càmera es dibuixa DARRERE la pàgina: tot ha de ser transparent. */
+html.en-ra, html.en-ra body { background: transparent !important; }
 canvas { display: block; position: fixed; inset: 0; touch-action: none; }
 
 #inici {
@@ -21,13 +23,17 @@ canvas { display: block; position: fixed; inset: 0; touch-action: none; }
 .credits { color: #8793a3; font-size: 12px; line-height: 1.4; margin: 8px 0 0; }
 .credits a { color: inherit; }
 
-button {
+button, .boto {
   font: inherit; font-size: 16px; font-weight: 600;
   border: 0; border-radius: 12px; padding: 12px 16px;
   background: #3b82f6; color: white;
 }
 button:disabled { opacity: .45; }
-button.secundari { background: #2a3442; }
+button.secundari, .boto.secundari { background: #2a3442; }
+.boto { display: block; text-align: center; text-decoration: none; margin-bottom: 6px; }
+fieldset { border: 1px solid #2a3442; border-radius: 12px; padding: 8px 14px; margin: 0; }
+legend { color: #a9b4c2; font-size: 14px; padding: 0 6px; }
+label { display: block; padding: 8px 0; }
 
 #overlay {
   position: fixed; inset: 0; pointer-events: none; z-index: 10;
@@ -43,6 +49,7 @@ button.secundari { background: #2a3442; }
 }
 #avis { background: rgba(180, 83, 9, .85); margin-top: 8px; }
 #avis[hidden] { display: none; }
+#diag { margin-top: 8px; text-align: center; font: 12px ui-monospace, monospace; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000; }
 #barra { display: flex; flex-direction: column; gap: 8px; }
 .fila { display: flex; gap: 8px; justify-content: center; align-items: center; }
 .fila button { pointer-events: auto; background: rgba(30, 41, 59, .88); padding: 10px 12px; font-size: 15px; }

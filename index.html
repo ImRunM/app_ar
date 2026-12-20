@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>RA Parets · Beta 2</title>
+  <title>RA Parets · Beta 3</title>
   <link rel="stylesheet" href="style.css">
   <script type="importmap">
   {
@@ -22,18 +22,25 @@
   <!-- Pantalla d'inici -->
   <div id="inici">
     <h1>Parets en RA</h1>
-    <p class="sub">Beta 2 · Marca les cantonades de l'aula i llança una pilota</p>
+    <p class="sub">Beta 3 · Marca una paret i llança-hi pilotes</p>
+    <fieldset>
+      <legend>Què vols marcar?</legend>
+      <label><input type="radio" name="tipus" value="paret" checked> Una sola paret <span class="nota">(recomanat)</span></label>
+      <label><input type="radio" name="tipus" value="habitacio"> Tota l'habitació <span class="nota">(experimental)</span></label>
+    </fieldset>
     <ol>
-      <li>Accepta els permisos de moviment i de càmera.</li>
+      <li>Posa't a 2 o 3 metres de la paret i queda't mirant-la.</li>
       <li>Apunta al terra i mou el mòbil endavant i enrere, a poc a poc, fins que surti l'anella.</li>
-      <li>Posa l'anella a cada cantonada i toca la pantalla, seguint l'ordre de les parets.</li>
-      <li>Toca «Tancar habitació» (o marca la primera cantonada) per aixecar les parets.</li>
+      <li>Posa l'anella al peu de la paret i toca la pantalla: primer un extrem i després l'altre.</li>
       <li>Toca la pantalla per llançar la pilota cap on toques.</li>
     </ol>
-    <p class="nota">Les portes i finestres compten com a paret. Els mobles s'ignoren.</p>
     <button id="btnRA" disabled>Iniciar RA</button>
     <button id="btnSim" class="secundari">Mode simulació (ordinador)</button>
     <p id="estatDispositiu" class="nota" role="status"></p>
+    <div id="blocNeedle" hidden>
+      <a id="btnNeedle" class="boto secundari">Obrir amb ARKit (Needle Go)</a>
+      <p class="nota">Si la paret es mou, prova aquesta opció. S'obre un App Clip d'Apple amb un seguiment més estable.</p>
+    </div>
     <p class="credits">
       Seguiment RA: XR Engine, © 2026 Niantic Spatial, Inc. Tots els drets reservats. Programari ofert sense garanties,
       segons l'<a href="https://github.com/8thwall/engine/blob/main/LICENSE">XR Engine License Agreement</a>.
@@ -46,6 +53,7 @@
     <div>
       <div id="info">Preparant…</div>
       <div id="avis" role="status" hidden></div>
+      <div id="diag" hidden></div>
     </div>
     <div id="barra">
       <div class="fila">

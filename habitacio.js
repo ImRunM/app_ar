@@ -80,6 +80,27 @@ export function calcularParets(pts) {
   return parets;
 }
 
+// De quin costat de la línia a-b és el punt p? (1, -1 o 0)
+const costat = (p, a, b) => Math.sign((b.x - a.x) * (p.z - a.z) - (b.z - a.z) * (p.x - a.x));
+
+// Mode d'una sola paret: el gruix va cap al costat contrari d'on és l'alumne.
+export function calcularParetUnica([a, b], alumne) {
+  const dx = b.x - a.x, dz = b.z - a.z;
+  const llarg = Math.hypot(dx, dz);
+  const s = costat(alumne, a, b) || 1;
+  return [{
+    llarg,
+    angle: -Math.atan2(dz, dx),
+    x: (a.x + b.x) / 2 + (dz / llarg) * s * (GRUIX_PARET / 2),
+    z: (a.z + b.z) / 2 - (dx / llarg) * s * (GRUIX_PARET / 2),
+  }];
+}
+
+export const davantParet = ([a, b], alumne) => {
+  const s = costat(alumne, a, b);
+  return (p) => costat(p, a, b) === s;
+};
+
 // ---------- Física ----------
 const matParet = new CANNON.Material('paret');
 const matPilota = new CANNON.Material('pilota');
@@ -90,8 +111,9 @@ export function crearMon() {
   return mon;
 }
 
-export function crearCossosHabitacio(pts, alcada) {
-  const cossos = calcularParets(pts).map((p) => {
+// Amb una sola paret no hi ha sostre: la pilota pot passar per sobre, com en una paret real sense sostre.
+export function crearCossos(parets, alcada, ambSostre) {
+  const cossos = parets.map((p) => {
     const cos = new CANNON.Body({ mass: 0, material: matParet });
     cos.addShape(new CANNON.Box(new CANNON.Vec3(p.llarg / 2, alcada / 2, GRUIX_PARET / 2)));
     cos.position.set(p.x, alcada / 2, p.z);
@@ -104,21 +126,24 @@ export function crearCossosHabitacio(pts, alcada) {
     cos.position.set(0, y, 0);
     return cos;
   };
-  return [...cossos, pla(0, -Math.PI / 2), pla(alcada, Math.PI / 2)];
+  cossos.push(pla(0, -Math.PI / 2));
+  if (ambSostre) cossos.push(pla(alcada, Math.PI / 2));
+  return cossos;
 }
 
 // Evita que la pilota aparegui a l'altra banda d'una paret que tens a tocar.
-function separacioSegura(origen, dir, pts) {
-  if (!esDins(origen, pts)) return SEPARACIO_INICIAL;
+// mateixaBanda(p) diu si p és a la mateixa banda de les parets que l'alumne.
+function separacioSegura(origen, dir, mateixaBanda) {
+  if (!mateixaBanda(origen)) return SEPARACIO_INICIAL;
   for (let d = SEPARACIO_INICIAL; d > 0; d -= 0.05) {
     const marge = d + RADI_PILOTA;
-    if (esDins({ x: origen.x + dir.x * marge, z: origen.z + dir.z * marge }, pts)) return d;
+    if (mateixaBanda({ x: origen.x + dir.x * marge, z: origen.z + dir.z * marge })) return d;
   }
   return 0;
 }
 
-export function crearCosPilota(origen, dir, velocitat, pts) {
-  const d = separacioSegura(origen, dir, pts);
+export function crearCosPilota(origen, dir, velocitat, mateixaBanda) {
+  const d = separacioSegura(origen, dir, mateixaBanda);
   const cos = new CANNON.Body({
     mass: 0.3, material: matPilota, shape: new CANNON.Sphere(RADI_PILOTA),
     linearDamping: 0.05, angularDamping: 0.2,
