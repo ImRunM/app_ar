@@ -7,6 +7,9 @@ html, body {
   overflow: hidden;
   -webkit-user-select: none; user-select: none;
 }
+/* A l'iPhone (Variant Launch) la càmera es dibuixa DARRERE la pàgina:
+   durant la RA tot ha de ser transparent o no es veu res. */
+html.en-ra, html.en-ra body { background: transparent !important; }
 canvas { display: block; position: fixed; inset: 0; touch-action: none; }
 
 #inici {

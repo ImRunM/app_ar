@@ -334,6 +334,8 @@ async function iniciarRA() {
   }
   estat.simulacio = false;
   reiniciar();
+  // La càmera de l'iPhone es veu darrere la pàgina: cal fons transparent
+  document.documentElement.classList.add('en-ra');
   ui.inici.hidden = true;
   ui.overlay.hidden = false;
   renderer.domElement.style.visibility = 'visible';
@@ -351,6 +353,7 @@ async function iniciarRA() {
     renderer.domElement.style.visibility = 'hidden';
     renderer.setClearColor(0x000000, 0);
     renderer.clear();
+    document.documentElement.classList.remove('en-ra');
     ui.overlay.hidden = true;
     ui.inici.hidden = false;
   });
