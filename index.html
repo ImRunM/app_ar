@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>RA Parets · Beta 1</title>
+
+  <!--
+    Variant Launch SDK: ha d'estar al principi del <head>, abans que res comprovi navigator.xr.
+    Substitueix POSA_AQUI_LA_TEVA_CLAU per la clau SDK del teu projecte (launchar.app).
+  -->
+  <script>
+    // Guardem l'esdeveniment d'inicialització de Variant Launch per si arriba abans que app.js
+    window.addEventListener('vlaunch-initialized', (e) => { window.__vlaunch = e.detail; }, { once: true });
+  </script>
+  <script src="https://launchar.app/sdk/v1?key=POSA_AQUI_LA_TEVA_CLAU"></script>
+
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+      "cannon-es": "https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- Pantalla d'inici -->
+  <div id="inici">
+    <h1>Parets en RA</h1>
+    <p class="sub">Beta 1 · Marca les cantonades de l'aula i llança una pilota</p>
+    <ol>
+      <li>Apunta el mòbil al terra i mou-lo a poc a poc.</li>
+      <li>Quan surti l'anella, toca la pantalla a cada cantonada de l'habitació, seguint l'ordre de les parets.</li>
+      <li>Toca «Tancar habitació» (o la primera cantonada) per aixecar les parets.</li>
+      <li>Toca la pantalla per llançar la pilota cap on toques.</li>
+    </ol>
+    <p class="nota">Les portes i finestres compten com a paret. Els mobles s'ignoren.</p>
+    <button id="btnRA" disabled>Comprovant el dispositiu…</button>
+    <button id="btnSim" class="secundari">Mode simulació (ordinador)</button>
+    <p id="estatDispositiu" class="nota"></p>
+  </div>
+
+  <!-- Capa d'interfície durant la RA (ha d'estar directament sota body per a Variant Launch) -->
+  <div id="overlay" hidden>
+    <div id="info">Preparant…</div>
+    <div id="avis" hidden></div>
+    <div id="barra">
+      <div class="fila">
+        <button id="btnDesfer">↶ Desfer</button>
+        <button id="btnTancar" disabled>Tancar habitació</button>
+      </div>
+      <div class="fila">
+        <button id="btnMenys">−</button>
+        <span id="alcada">Alçada: 2,50 m</span>
+        <button id="btnMes">+</button>
+      </div>
+      <div class="fila">
+        <button id="btnNetejar">Treure pilotes</button>
+        <button id="btnReiniciar">Reiniciar</button>
+        <button id="btnSortir">Sortir</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
